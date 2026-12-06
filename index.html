@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0a0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Intimate card game for couples - Desire Cards">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Desire Cards</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+
+    :root {
+      --bg: #0f0a0d;
+      --card: #1c1319;
+      --accent: #e83e6a;
+      --accent2: #ff6b8a;
+      --text: #f8eef2;
+      --muted: #c9a8b4;
+      --soft: #6bcb77;
+      --medium: #ffd93d;
+      --spicy: #ff6b6b;
+      --kinky: #c77dff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      overscroll-behavior: none;
+    }
+
+    header { text-align: center; margin-bottom: 12px; }
+    h1 { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--accent2); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .filters {
+      display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 14px;
+      margin-bottom: 6px; scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter-btn {
+      flex-shrink: 0; padding: 8px 16px; border-radius: 50px;
+      border: 1.5px solid rgba(255,255,255,0.15); background: transparent;
+      color: var(--muted); font-size: 0.85rem; font-weight: 500;
+    }
+    .filter-btn.active {
+      background: var(--accent); border-color: var(--accent); color: white;
+    }
+
+    .card-wrapper {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      max-width: 440px; width: 100%; margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card); border-radius: 24px; padding: 28px 24px;
+      min-height: 360px; display: flex; flex-direction: column; position: relative;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+      border: 1px solid rgba(232,62,106,0.12);
+    }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .card-number { font-size: 0.8rem; color: var(--muted); }
+    .category-tag {
+      font-size: 0.72rem; font-weight: 600; padding: 4px 12px;
+      border-radius: 20px; text-transform: uppercase;
+    }
+    .tag-soft { background: rgba(107,203,119,0.15); color: var(--soft); }
+    .tag-medium { background: rgba(255,217,61,0.15); color: var(--medium); }
+    .tag-spicy { background: rgba(255,107,107,0.15); color: var(--spicy); }
+    .tag-kinky { background: rgba(199,125,255,0.15); color: var(--kinky); }
+
+    .card-content {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      text-align: center; padding: 8px 0;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif; font-size: 1.5rem;
+      line-height: 1.35; margin-bottom: 14px;
+    }
+    .card-hint { font-size: 0.9rem; color: var(--muted); font-style: italic; }
+
+    .favorite-btn {
+      position: absolute; top: 22px; right: 22px; background: none; border: none;
+      font-size: 1.5rem; color: var(--muted); z-index: 5;
+    }
+    .favorite-btn.active { color: var(--accent); }
+
+    .controls {
+      display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 12px;
+      margin-top: 22px; max-width: 440px; width: 100%; margin-left: auto; margin-right: auto;
+    }
+
+    button.main-btn {
+      background: var(--accent); color: white; border: none; padding: 16px;
+      border-radius: 16px; font-size: 1rem; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(232,62,106,0.3);
+    }
+    button.side-btn {
+      background: rgba(255,255,255,0.06); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1); padding: 16px 8px;
+      border-radius: 16px; font-size: 0.9rem;
+    }
+
+    .bottom-actions {
+      display: flex; gap: 10px; margin-top: 14px;
+      max-width: 440px; width: 100%; margin-left: auto; margin-right: auto;
+    }
+    .bottom-actions button {
+      flex: 1; padding: 12px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05); color: var(--muted); font-size: 0.85rem;
+    }
+
+    .progress { text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--muted); }
+    .safe-word { text-align: center; margin-top: 16px; font-size: 0.78rem; color: var(--muted); opacity: 0.85; }
+
+    .empty { text-align: center; color: var(--muted); padding: 50px 10px; }
+    .empty h2 { font-family: 'Playfair Display', serif; color: var(--accent2); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Desire Cards</h1>
+    <p class="subtitle">Intimate games for couples</p>
+  </header>
+
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-cat="all">All</button>
+    <button class="filter-btn" data-cat="soft">Soft</button>
+    <button class="filter-btn" data-cat="medium">Medium</button>
+    <button class="filter-btn" data-cat="spicy">Spicy</button>
+    <button class="filter-btn" data-cat="kinky">Kinky</button>
+    <button class="filter-btn" data-cat="fav">♥ Favorites</button>
+  </div>
+
+  <div class="card-wrapper">
+    <div class="card" id="card">
+      <div class="empty">
+        <h2>Ready?</h2>
+        <p>Tap Draw to start</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="side-btn" onclick="prevCard()">← Prev</button>
+    <button class="main-btn" onclick="drawCard()">Draw Card</button>
+    <button class="side-btn" onclick="nextCard()">Next →</button>
+  </div>
+
+  <div class="bottom-actions">
+    <button onclick="shuffleDeck()">Shuffle</button>
+    <button onclick="toggleFavorite()">♥ Favorite</button>
+    <button onclick="resetGame()">Reset</button>
+  </div>
+
+  <div class="progress" id="progress"></div>
+  <div class="safe-word">Always use a safe word • Consent first</div>
+
+  <script>
+    const allCards = [
+      { text: "Slow full-body massage with oil (no genital focus at first)", cat: "soft" },
+      { text: "Blindfold kissing only", cat: "soft" },
+      { text: "Make out for 5 minutes without using hands", cat: "soft" },
+      { text: "Kiss every inch of their neck and collarbone", cat: "soft" },
+      { text: "Mutual undressing with eye contact only", cat: "soft" },
+      { text: "Slow sensual sex with lots of kissing", cat: "soft" },
+      { text: "Massage that turns into sex", cat: "soft" },
+      { text: "Aftercare massage and cuddling after intense sex", cat: "soft" },
+      { text: "Talk about your favorite part of the session afterward", cat: "soft" },
+      { text: "Plan the next session together while still in bed", cat: "soft" },
+      { text: "Write each other a short erotic note and act it out", cat: "soft" },
+      { text: "Sex while listening to a sexy playlist", cat: "soft" },
+      { text: "Morning sex before getting out of bed", cat: "soft" },
+      { text: "Sex after a shared shower", cat: "soft" },
+      { text: "Spooning sex", cat: "soft" },
+      { text: "Missionary with deep eye contact", cat: "soft" },
+      { text: "Keep one piece of clothing on the entire time", cat: "soft" },
+      { text: "Sex with socks only (silly but hot for some)", cat: "soft" },
+      { text: "Free card — do whatever you both want most right now", cat: "soft" },
+      { text: "Guide their hand while they touch themselves", cat: "soft" },
+
+      { text: "Striptease for your partner", cat: "medium" },
+      { text: "Whisper dirty things in their ear while fully clothed", cat: "medium" },
+      { text: "Light spanking over clothes", cat: "medium" },
+      { text: "Ice cube trailed over body", cat: "medium" },
+      { text: "Feather or soft brush teasing", cat: "medium" },
+      { text: "Hand job while maintaining intense eye contact", cat: "medium" },
+      { text: "Blowjob with no hands", cat: "medium" },
+      { text: "Cunnilingus with no hands", cat: "medium" },
+      { text: "69 position", cat: "medium" },
+      { text: "Cowgirl / reverse cowgirl", cat: "medium" },
+      { text: "Standing sex against a wall", cat: "medium" },
+      { text: "Sex in the shower", cat: "medium" },
+      { text: "Quickie against the kitchen counter", cat: "medium" },
+      { text: "Mutual masturbation facing each other", cat: "medium" },
+      { text: "Finger them while kissing their neck", cat: "medium" },
+      { text: "Use a vibrator on them while kissing", cat: "medium" },
+      { text: "Use a vibrator together (sharing it)", cat: "medium" },
+      { text: "Have them hold your hips while you control the pace", cat: "medium" },
+      { text: "Sex with a mirror so you can both watch", cat: "medium" },
+      { text: "Dirty talk the entire time (no quiet moments)", cat: "medium" },
+      { text: "Only communicate with moans and body language", cat: "medium" },
+      { text: "Have sex in a new location in the house", cat: "medium" },
+      { text: "Wake your partner up with oral", cat: "medium" },
+      { text: "Take turns being completely in control for 15 minutes each", cat: "medium" },
+      { text: "Orgasm together at the same time (try to sync)", cat: "medium" },
+      { text: "Sex on the floor / rug", cat: "medium" },
+      { text: "Carry them to the bed and take control", cat: "medium" },
+      { text: "Have them pin your wrists above your head", cat: "medium" },
+      { text: "Use a pillow under the hips for deeper penetration", cat: "medium" },
+      { text: "Try a new sex position you’ve never done", cat: "medium" },
+
+      { text: "Edge your partner for 10 minutes", cat: "spicy" },
+      { text: "Orgasm denial (stop just before climax)", cat: "spicy" },
+      { text: "Tease their clit/cock with your tongue without letting them come", cat: "spicy" },
+      { text: "Ride their face", cat: "spicy" },
+      { text: "Sit on their face while they pleasure you", cat: "spicy" },
+      { text: "Doggy style with hair pulling (consensual)", cat: "spicy" },
+      { text: "Make them beg before you let them come", cat: "spicy" },
+      { text: "Force them to stay still while you pleasure them", cat: "spicy" },
+      { text: "Slow teasing for 20+ minutes before any penetration", cat: "spicy" },
+      { text: "Quick rough sex against the door", cat: "spicy" },
+      { text: "Make them watch while you touch yourself", cat: "spicy" },
+      { text: "Mutual oral while one partner is standing", cat: "spicy" },
+      { text: "Multiple orgasms challenge for one partner", cat: "spicy" },
+      { text: "Use a cock ring or vibrating cock ring", cat: "spicy" },
+      { text: "G-spot focused fingering or thrusting", cat: "spicy" },
+      { text: "Sex while watching erotic content together", cat: "spicy" },
+      { text: "Read erotica out loud to each other then act it out", cat: "spicy" },
+      { text: "Pick a fantasy and act it out as closely as possible", cat: "spicy" },
+      { text: "Hair pulling during doggy or missionary", cat: "spicy" },
+      { text: "Scratching backs during intense moments", cat: "spicy" },
+      { text: "Biting (shoulders, neck, lips — not hard enough to mark badly)", cat: "spicy" },
+      { text: "Spanking until cheeks are pink", cat: "spicy" },
+      { text: "Have sex while one partner is still partially dressed", cat: "spicy" },
+      { text: "Oil wrestling that turns into sex", cat: "spicy" },
+      { text: "Use a blindfold and let them guess what you’re doing", cat: "spicy" },
+
+      { text: "Anal play with fingers only", cat: "kinky" },
+      { text: "Anal sex (with plenty of lube and patience)", cat: "kinky" },
+      { text: "Light bondage (scarf or soft cuffs on wrists)", cat: "kinky" },
+      { text: "Blindfold + light bondage", cat: "kinky" },
+      { text: "Sensory play (blindfold + different textures)", cat: "kinky" },
+      { text: "Temperature play (warm oil + cool metal or ice)", cat: "kinky" },
+      { text: "Roleplay: strangers meeting in a bar", cat: "kinky" },
+      { text: "Roleplay: boss and employee", cat: "kinky" },
+      { text: "Roleplay: doctor and patient", cat: "kinky" },
+      { text: "Roleplay: teacher and student (adult version)", cat: "kinky" },
+      { text: "Roleplay: dominant / submissive scene", cat: "kinky" },
+      { text: "Give your partner a full body worship session", cat: "kinky" },
+      { text: "Focus only on their nipples for 5 minutes", cat: "kinky" },
+      { text: "Suck and nibble their earlobes", cat: "kinky" },
+      { text: "Kiss and suck their inner thighs", cat: "kinky" },
+      { text: "Light choking (very carefully, with clear safe word)", cat: "kinky" },
+      { text: "Use a paddle or soft flogger", cat: "kinky" },
+      { text: "Ice play on nipples and genitals", cat: "kinky" },
+      { text: "Hot wax play (low-temperature candle only)", cat: "kinky" },
+      { text: "Food play (chocolate, whipped cream, strawberries)", cat: "kinky" },
+      { text: "Body painting or writing dirty words on each other", cat: "kinky" },
+      { text: "Tickle torture that turns sexual", cat: "kinky" },
+      { text: "Prostate play / P-spot stimulation", cat: "kinky" },
+      { text: "Record a short audio of yourselves (for private use only)", cat: "kinky" },
+      { text: "Quick outdoor risk (balcony, car, secluded spot — stay safe)", cat: "kinky" }
+    ];
+
+    let deck = [];
+    let currentIndex = -1;
+    let currentFilter = "all";
+    let favorites = JSON.parse(localStorage.getItem("desireFavorites") || "[]");
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.cat;
+        shuffleDeck();
+      });
+    });
+
+    function getFilteredCards() {
+      if (currentFilter === "all") return [...allCards];
+      if (currentFilter === "fav") return allCards.filter(c => favorites.includes(c.text));
+      return allCards.filter(c => c.cat === currentFilter);
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function shuffleDeck() {
+      deck = shuffle(getFilteredCards());
+      currentIndex = -1;
+      showEmpty("Deck shuffled", "Tap Draw Card");
+      updateProgress();
+    }
+
+    function showEmpty(title, subtitle) {
+      document.getElementById("card").innerHTML = `
+        <div class="empty">
+          <h2>${title}</h2>
+          <p>${subtitle}</p>
+        </div>
+      `;
+    }
+
+    function renderCard() {
+      if (currentIndex < 0 || currentIndex >= deck.length) {
+        showEmpty("No more cards", "Shuffle or change filter");
+        return;
+      }
+
+      const card = deck[currentIndex];
+      const isFav = favorites.includes(card.text);
+
+      document.getElementById("card").innerHTML = `
+        <button class="favorite-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite()">♥</button>
+        <div class="card-top">
+          <div class="card-number">Card ${currentIndex + 1} / ${deck.length}</div>
+          <div class="category-tag tag-${card.cat}">${card.cat}</div>
+        </div>
+        <div class="card-content">
+          <div class="card-title">${card.text}</div>
+          <div class="card-hint">Take your time • Communicate</div>
+        </div>
+      `;
+      updateProgress();
+    }
+
+    function drawCard() {
+      if (deck.length === 0) shuffleDeck();
+      if (currentIndex < deck.length - 1) {
+        currentIndex++;
+        renderCard();
+      } else {
+        showEmpty("Deck finished", "Shuffle to play again");
+      }
+    }
+
+    function nextCard() {
+      if (currentIndex < deck.length - 1) {
+        currentIndex++;
+        renderCard();
+      }
+    }
+
+    function prevCard() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderCard();
+      }
+    }
+
+    function toggleFavorite() {
+      if (currentIndex < 0 || !deck[currentIndex]) return;
+      const text = deck[currentIndex].text;
+      const idx = favorites.indexOf(text);
+      if (idx === -1) favorites.push(text);
+      else favorites.splice(idx, 1);
+      localStorage.setItem("desireFavorites", JSON.stringify(favorites));
+      renderCard();
+    }
+
+    function resetGame() {
+      favorites = [];
+      localStorage.removeItem("desireFavorites");
+      currentFilter = "all";
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector('[data-cat="all"]').classList.add("active");
+      shuffleDeck();
+    }
+
+    function updateProgress() {
+      const el = document.getElementById("progress");
+      el.textContent = deck.length === 0 ? "" : `${Math.max(currentIndex + 1, 0)} of ${deck.length} cards`;
+    }
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    // Start
+    shuffleDeck();
+  </script>
+</body>
+</html>
